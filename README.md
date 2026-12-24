@@ -36,6 +36,17 @@ Some settings are machine-specific and not tracked in this repo. Git is configur
 
 ## Install Notes
 
+### Updating Pi
+
+Use npm directly to update the Pi CLI to the newest release that is at least seven days old. For npm installs, `pi update` passes `--min-release-age=0`, overriding the delay in `~/.npmrc`.
+
+```sh
+npm install -g --ignore-scripts --min-release-age=7 @earendil-works/pi-coding-agent@latest
+pi --version
+```
+
+After running `stow npm`, you can omit `--min-release-age=7` because [npm/.npmrc](npm/.npmrc) sets it by default.
+
 ### Neovim Plugins
 
 **nvim-treesitter**:
