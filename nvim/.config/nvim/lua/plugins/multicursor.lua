@@ -7,6 +7,26 @@ return {
 
         local set = vim.keymap.set
 
+        if vim.fn.has("nvim-0.13") == 1 then
+            -- Disable native multicursor shortcuts while using multicursor.nvim.
+            for _, key in ipairs({ "gQ", "zq", "q=", "[C", "]C" }) do
+                set({ "n", "x", "o" }, key, "<Nop>")
+            end
+            set({ "x", "o" }, "<C-LeftMouse>", "<Nop>")
+
+            -- Restore macro replay, once per line for a linewise selection.
+            set({ "n", "x" }, "Q", function()
+                local reg = vim.fn.reg_recorded()
+                if reg == "" then
+                    return ""
+                end
+                if vim.fn.mode() == "V" then
+                    return ":normal! @" .. reg .. "<CR>"
+                end
+                return "@" .. reg
+            end, { expr = true, silent = true, desc = "Replay last recorded macro" })
+        end
+
         -- Add or skip cursor above/below the main cursor.
         set({ "n", "x" }, "<up>", function()
             mc.lineAddCursor(-1)
