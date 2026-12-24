@@ -54,13 +54,7 @@ brew install imagemagick
 
 ### Fish
 
-Dotfiles:
-
-```sh
-stow fish
-```
-
-Install:
+Install Fish:
 
 ```sh
 # macOS
@@ -70,15 +64,22 @@ brew install fish
 omarchy pkg add fish
 ```
 
-Do not change the account shell on Omarchy. Keep bash as the default shell and launch fish from Ghostty instead.
-
-Init completions:
+Create the Fish config directory before stowing so GNU Stow links the tracked config files into a real local directory. This keeps Fisher-managed plugin files out of the dotfiles repo.
 
 ```sh
+mkdir -p ~/.config/fish
+stow --no-folding fish
+```
+
+Do not change the account shell on Omarchy. Keep bash as the default shell and launch Fish from Ghostty instead.
+
+Initialize completions:
+
+```fish
 fish_update_completions
 ```
 
-Install Fisher and plugins from `~/.config/fish/fish_plugins`:
+Install Fisher. Fisher uses the tracked `~/.config/fish/fish_plugins` file to install and manage plugins:
 
 ```fish
 curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
@@ -86,12 +87,14 @@ fisher install jorgebucaran/fisher
 fisher update
 ```
 
-Currently tracked fish plugins:
+Currently tracked Fish plugins:
 
 ```text
 jorgebucaran/fisher
 jorgebucaran/hydro
 ```
+
+Fisher-managed files under `~/.config/fish/functions` and `~/.config/fish/conf.d` should not be committed to this repo. Only `fish_plugins` and intentional Fish configuration should be tracked.
 
 ### Tmux
 
