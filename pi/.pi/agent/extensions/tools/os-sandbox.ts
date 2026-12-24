@@ -45,7 +45,10 @@ import { constants, existsSync, realpathSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, basename, dirname } from "node:path";
-import { SandboxManager } from "@anthropic-ai/sandbox-runtime";
+import {
+    type FilesystemPathEntry,
+    SandboxManager,
+} from "@anthropic-ai/sandbox-runtime";
 import type { ExtensionUIContext } from "@earendil-works/pi-coding-agent";
 import type {
     BashOperations,
@@ -126,6 +129,13 @@ function getSandboxCommandEnv(
 }
 
 // --- Path validation ---
+
+function stringPaths(entries: FilesystemPathEntry[]): string[] {
+    if (!entries.every((entry) => typeof entry === "string")) {
+        throw new Error("Pi OS sandbox filesystem paths must be strings");
+    }
+    return entries;
+}
 
 function expandConfigPath(entry: string, cwd: string): string {
     let expanded: string;
@@ -604,6 +614,15 @@ export function createOsSandbox(): SandboxProvider<OsSandboxConfig> {
                 throw new Error(`Sandbox not supported on ${platform}`);
             }
 
+            const { denyRead, allowWrite, denyWrite } = config.filesystem;
+            const denyReadResolved = stringPaths(denyRead).map((p) =>
+                expandConfigPath(p, cwd),
+            );
+            const allowWriteResolved = stringPaths(allowWrite).map((p) =>
+                expandConfigPath(p, cwd),
+            );
+            const denyWritePatterns = stringPaths(denyWrite);
+
             await SandboxManager.initialize({
                 network: config.network,
                 filesystem: config.filesystem,
@@ -615,15 +634,6 @@ export function createOsSandbox(): SandboxProvider<OsSandboxConfig> {
             // proxy/TMPDIR env for sandboxed commands.
             const sandboxTmpDir = getSandboxCommandEnv(config).TMPDIR || "/tmp";
             process.env.CLAUDE_TMPDIR = sandboxTmpDir;
-
-            // Resolve config paths to absolute paths
-            const denyReadResolved = (config.filesystem?.denyRead ?? []).map(
-                (p) => expandConfigPath(p, cwd),
-            );
-            const allowWriteResolved = (
-                config.filesystem?.allowWrite ?? []
-            ).map((p) => expandConfigPath(p, cwd));
-            const denyWritePatterns = config.filesystem?.denyWrite ?? [];
 
             const readOps = createReadOps(denyReadResolved);
             const writeOps = createWriteOps(
