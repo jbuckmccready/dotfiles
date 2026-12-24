@@ -267,14 +267,23 @@ pi --version
 ## Native Windows
 
 Run [setup-windows.ps1](setup-windows.ps1) from the checkout as your normal
-user. Use PowerShell 7 for the development shell. Preview changes with
-`-WhatIf`, then use `-Install` to install missing applications via WinGet and
-create directory junctions.
+user. Preview the install with `-Install -WhatIf`, then run `-Install` to
+install missing applications and create directory junctions.
 
 ```powershell
-.\setup-windows.ps1 -WhatIf
+.\setup-windows.ps1 -Install -WhatIf
 .\setup-windows.ps1 -Install
 ```
+
+Setup uses WinGet for Neovim and psmux. The psmux package also needs standalone
+PowerShell 7 because the Microsoft Store alias can fail over SSH. Setup reuses
+an existing standalone `pwsh.exe` on PATH or installs the latest stable
+[PowerShell 7 ZIP](https://github.com/PowerShell/PowerShell/releases/latest)
+in `%LOCALAPPDATA%\Programs\PowerShell\7`. It checks the SHA-256 digest and
+Microsoft signature, then puts the standalone shell ahead of the Store alias
+on your user PATH. The Store app stays installed. Update the ZIP build separately.
+Check `where.exe pwsh` in a new SSH connection to verify the standalone path
+appears first.
 
 Omit `-Install` to create links only. Select one package with `-Package nvim`
 or `-Package psmux`. The script keeps matching junctions and stops on conflicts.
