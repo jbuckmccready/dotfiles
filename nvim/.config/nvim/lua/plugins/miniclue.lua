@@ -3,6 +3,18 @@ return {
     lazy = false,
     opts = function()
         local miniclue = require("mini.clue")
+        local registers = miniclue.gen_clues.registers({ show_contents = true })
+        if vim.env.SSH_CONNECTION then
+            -- mini.clue evaluates every register preview even for unrelated keys like <leader>ff.
+            -- Use labels for + and * so opening a hint never asks the SSH client for its clipboard.
+            local labels = { ["+"] = "System clipboard", ["*"] = "Selection clipboard" }
+            for _, group in ipairs(registers) do
+                for _, clue in ipairs(group) do
+                    clue.desc = labels[clue.keys:sub(-1)] or clue.desc
+                end
+            end
+        end
+
         return {
             window = {
                 delay = 0,
@@ -59,7 +71,7 @@ return {
                 miniclue.gen_clues.builtin_completion(),
                 miniclue.gen_clues.g(),
                 miniclue.gen_clues.marks(),
-                miniclue.gen_clues.registers({ show_contents = true }),
+                registers,
                 miniclue.gen_clues.windows({ submode_resize = true }),
                 miniclue.gen_clues.z(),
 
