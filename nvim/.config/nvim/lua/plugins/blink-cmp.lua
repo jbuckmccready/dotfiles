@@ -2,7 +2,7 @@
 return {
     "saghen/blink.cmp",
     branch = "v1",
-    build = "cargo +nightly build --release",
+    build = "cargo +stable build --release --locked",
     -- dependencies = "LuaSnip",
     event = "InsertEnter",
     opts = {
