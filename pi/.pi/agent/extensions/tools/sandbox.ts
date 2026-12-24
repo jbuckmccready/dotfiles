@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import {
     stripFrontmatter,
     type ExtensionAPI,
+    type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import {
     loadConfig,
@@ -52,6 +53,13 @@ function expandSkillCommandForSandbox(
 export function initSandbox(pi: ExtensionAPI): SandboxAPI {
     let provider: SandboxProvider = createDisabledSandbox();
 
+    let blocked: string | undefined;
+    function blockTools(ctx: ExtensionContext, err: unknown) {
+        blocked = `Sandbox failed, tools blocked: ${err instanceof Error ? err.message : err}`;
+        ctx.ui.setStatus("sandbox", ctx.ui.theme.fg("error", blocked));
+        ctx.ui.notify(blocked, "error");
+    }
+
     pi.registerFlag("no-sandbox", {
         description: "Disable OS-level sandboxing for bash commands",
         type: "boolean",
@@ -59,25 +67,24 @@ export function initSandbox(pi: ExtensionAPI): SandboxAPI {
     });
 
     pi.on("user_bash", () => {
+        if (blocked) {
+            const reason = blocked;
+            return { operations: { async exec() { throw new Error(reason); } } };
+        }
         const bashOps = provider.getOps().bash;
         if (!bashOps) return;
         return { operations: bashOps };
     });
 
     pi.on("session_start", async (_event, ctx) => {
+        blocked = undefined;
         const noSandbox = pi.getFlag("no-sandbox") as boolean;
 
         let config: SandboxConfig;
         try {
             config = loadConfig(ctx.cwd);
         } catch (err) {
-            provider = createDisabledSandbox();
-            await provider.init(ctx.cwd, ctx.ui, { type: "disabled" });
-            const msg = err instanceof Error ? err.message : String(err);
-            ctx.ui.setStatus(
-                "sandbox",
-                ctx.ui.theme.fg("error", `⚠ Sandbox: config error — ${msg}`),
-            );
+            blockTools(ctx, err);
             return;
         }
 
@@ -127,12 +134,7 @@ export function initSandbox(pi: ExtensionAPI): SandboxAPI {
                 }
             }
         } catch (err) {
-            provider = createDisabledSandbox();
-            await provider.init(ctx.cwd, ctx.ui, config);
-            ctx.ui.notify(
-                `Sandbox initialization failed: ${err instanceof Error ? err.message : err}`,
-                "error",
-            );
+            blockTools(ctx, err);
         }
     });
 
@@ -161,6 +163,10 @@ export function initSandbox(pi: ExtensionAPI): SandboxAPI {
     pi.registerCommand("sandbox", {
         description: "Show sandbox configuration",
         handler: async (_args, ctx) => {
+            if (blocked) {
+                ctx.ui.notify(blocked, "error");
+                return;
+            }
             if (!provider.isActive()) {
                 ctx.ui.notify("Sandbox is disabled", "info");
                 return;
@@ -171,9 +177,10 @@ export function initSandbox(pi: ExtensionAPI): SandboxAPI {
 
     return {
         isActive() {
-            return provider.isActive();
+            return !blocked && provider.isActive();
         },
         getOps() {
+            if (blocked) throw new Error(blocked);
             return provider.getOps();
         },
         translatePath(hostPath: string) {
