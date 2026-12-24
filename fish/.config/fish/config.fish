@@ -49,7 +49,12 @@ abbr -a fzfs 'sesh connect $(sesh list | fzf)'
 abbr -a fzfe "fzf --multi --bind 'enter:become(nvim {+})'"
 
 # fzf open with system open command
-abbr -a fzfo "fzf --multi --bind 'enter:become(open {+})'"
+if test (uname) = Darwin
+    abbr -a fzfo "fzf --multi --bind 'enter:become(open {+})'"
+else
+    # xdg-open accepts one path at a time; fzf quotes each selected path.
+    abbr -a fzfo "fzf --multi --bind 'enter:become(for file in {+}; xdg-open \$file; end)'"
+end
 
 # Launch lazygit with default config
 abbr -a lg "lazygit"

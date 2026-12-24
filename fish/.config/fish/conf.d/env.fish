@@ -55,7 +55,9 @@ switch (uname)
             source $HOME/.local/bin/env.fish
         end
     case Linux
-        if test -d $HOME/.local/share/omarchy
+        if test -d /usr/share/omarchy
+            set -gx OMARCHY_PATH /usr/share/omarchy
+        else if test -d $HOME/.local/share/omarchy
             set -gx OMARCHY_PATH $HOME/.local/share/omarchy
             fish_add_path $OMARCHY_PATH/bin
         end
