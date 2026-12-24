@@ -1,1 +1,5 @@
 .DS_Store
+
+# Only the portable SSH client config belongs in the Stow package.
+/ssh/.ssh/*
+!/ssh/.ssh/config

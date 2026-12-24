@@ -36,6 +36,29 @@ Some settings are machine-specific and not tracked in this repo. Git is configur
 
 ## Install Notes
 
+### SSH for development machines
+
+The `ssh` package manages only the OpenSSH client config. Keep `~/.ssh` a real private directory. Review and reconcile any existing config before linking.
+
+```sh
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+cd ~/dotfiles
+stow --no-folding ssh
+```
+
+Define the other computers in a local `~/.ssh/config.local` file with mode 600. Give each its real Tailscale DNS name and remote OS account. Repeat for the other aliases as needed.
+
+```sshconfig
+Host linux
+    HostName <verified-tailnet-dns-name>
+    User <remote-login>
+```
+
+The aliases `mac`, `linux` and `win` use only the dedicated development identity. An unmapped alias resolves to `unconfigured.invalid`. Check an alias with `ssh -G linux`. Keep unrelated hosts and Git signing separate.
+
+Generate a fresh, passphrase-protected `~/.ssh/id_ed25519_dev` on each client if one does not already exist. Exchange only the `.pub` files. Keep keys, local host mappings, known hosts and authorized keys outside this repository. The Stow package does not enable incoming logins.
+
 ### Updating Pi
 
 Use npm directly to update the Pi CLI to the newest release that is at least seven days old. For npm installs, `pi update` passes `--min-release-age=0`, overriding the delay in `~/.npmrc`.
