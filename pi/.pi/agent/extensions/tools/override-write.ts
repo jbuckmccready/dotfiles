@@ -6,7 +6,6 @@ import {
     type Theme,
     type WriteToolInput,
 } from "@earendil-works/pi-coding-agent";
-import type { Component } from "@earendil-works/pi-tui";
 import { wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { component, shortenPath } from "./shared";
 import type { SandboxAPI } from "./sandbox-shared";
@@ -18,19 +17,11 @@ type WriteRenderState = {
     lastCallMode?: ToolViewMode;
 };
 
-type WriteRenderContext = {
-    args: WriteRenderArgs;
-    toolCallId: string;
-    invalidate: () => void;
-    lastComponent: Component | undefined;
+type WriteRenderCall = NonNullable<
+    ReturnType<typeof createWriteToolDefinition>["renderCall"]
+>;
+type WriteRenderContext = Omit<Parameters<WriteRenderCall>[2], "state"> & {
     state: WriteRenderState;
-    cwd: string;
-    executionStarted: boolean;
-    argsComplete: boolean;
-    isPartial: boolean;
-    expanded: boolean;
-    showImages: boolean;
-    isError: boolean;
 };
 
 function renderMinimalWriteCall(args: WriteRenderArgs, theme: Theme) {

@@ -49,7 +49,6 @@ import {
     type KeybindingsManager,
     type Theme,
 } from "@earendil-works/pi-coding-agent";
-import { StringEnum } from "@earendil-works/pi-ai";
 import { Type } from "typebox";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -58,6 +57,7 @@ import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import {
     Container,
+    type Component,
     type Focusable,
     Input,
     Key,
@@ -112,7 +112,7 @@ interface TodoSettings {
 }
 
 const TodoParams = Type.Object({
-    action: StringEnum([
+    action: Type.Enum([
         "list",
         "list-all",
         "get",
@@ -122,7 +122,7 @@ const TodoParams = Type.Object({
         "delete",
         "claim",
         "release",
-    ] as const),
+    ] as const, { type: "string" }),
     id: Type.Optional(
         Type.String({
             description: "Todo id (TODO-<hex> or raw hex filename)",
@@ -2011,22 +2011,11 @@ export default function todosExtension(pi: ExtensionAPI) {
                 let selector: TodoSelectorComponent | null = null;
                 let actionMenu: TodoActionMenuComponent | null = null;
                 let deleteConfirm: TodoDeleteConfirmComponent | null = null;
-                let activeComponent: {
-                    render: (width: number) => string[];
-                    invalidate: () => void;
-                    handleInput?: (data: string) => void;
-                    focused?: boolean;
-                } | null = null;
+                type ActiveComponent = Component & Partial<Focusable>;
+                let activeComponent: ActiveComponent | null = null;
                 let wrapperFocused = false;
 
-                const setActiveComponent = (
-                    component: {
-                        render: (width: number) => string[];
-                        invalidate: () => void;
-                        handleInput?: (data: string) => void;
-                        focused?: boolean;
-                    } | null,
-                ) => {
+                const setActiveComponent = (component: ActiveComponent | null) => {
                     if (activeComponent && "focused" in activeComponent) {
                         activeComponent.focused = false;
                     }

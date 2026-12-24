@@ -152,7 +152,7 @@ function getMarkdownThemeFor(theme: Theme): MarkdownTheme {
   };
 }
 
-function renderMarkdownLines(text: string, width: number, theme: Theme): string[] {
+function renderMarkdownLines(text: string, width: number, theme: Theme): readonly string[] {
   return new Markdown(text, 0, 0, getMarkdownThemeFor(theme)).render(width);
 }
 

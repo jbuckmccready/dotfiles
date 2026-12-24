@@ -7,7 +7,6 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 
 import { keyHint } from "@earendil-works/pi-coding-agent";
-import { StringEnum } from "@earendil-works/pi-ai";
 import type { Component } from "@earendil-works/pi-tui";
 import { truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
@@ -431,7 +430,8 @@ export function registerWebSearchTool(pi: ExtensionAPI) {
             ),
         ),
         response_length: Type.Optional(
-            StringEnum(["short", "medium", "long"] as const, {
+            Type.Enum(["short", "medium", "long"] as const, {
+                type: "string",
                 description: "Set the length of the response to be returned.",
             }),
         ),
