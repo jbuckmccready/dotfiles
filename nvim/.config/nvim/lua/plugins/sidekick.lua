@@ -136,7 +136,7 @@ return {
             },
             mux = {
                 backend = "tmux",
-                enabled = true,
+                enabled = vim.fn.has("win32") == 0,
                 create = "split",
                 split = {
                     vertical = true,

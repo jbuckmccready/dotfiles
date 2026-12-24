@@ -7,7 +7,7 @@ return {
                 ignore = { "*" },
             },
             -- This is the relative path to the python interpreter for the virtualenv
-            pythonPath = ".venv/bin/python",
+            pythonPath = vim.fn.has("win32") == 1 and ".venv/Scripts/python.exe" or ".venv/bin/python",
         },
         pyright = {
             diagnosticMode = "workspace",

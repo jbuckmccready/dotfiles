@@ -11,6 +11,37 @@ stow tmux
 # etc., `stow {package}` for each one you want to install
 ```
 
+### Native Windows
+
+Use PowerShell 7 as your normal Windows user. If Windows PowerShell blocks scripts,
+install PowerShell 7 with `winget install --id Microsoft.PowerShell -e` and open it.
+Run from the checkout. Preview with `-WhatIf`.
+The default links both configs. Select one with `-Package nvim` or `-Package psmux`.
+
+```powershell
+.\setup-windows.ps1 -WhatIf
+.\setup-windows.ps1 -Install
+```
+
+Omit `-Install` to create links only. WinGet installs missing applications for the
+selected packages without requesting upgrades. The psmux package uses PowerShell 7
+and opens scrollback in Neovim. Language toolchains and Neovim plugin prerequisites
+are separate installs.
+
+| Junction | Target in this checkout |
+| --- | --- |
+| `%LOCALAPPDATA%\nvim` | `nvim/.config/nvim` |
+| `%USERPROFILE%\.config\psmux` | `psmux/.config/psmux` |
+
+Edits through either path change the same files. Existing matching junctions are
+kept. Reconcile conflicts before rerunning. The script leaves terminal profiles
+and running sessions alone.
+
+Open a fresh terminal and run `psmux.exe new -A -s dev` to start or resume work.
+Press Ctrl+A, release, then press `|` or `-` to split, `h/j/k/l` to move, or
+`d` to detach. Prefix followed by `\` opens scrollback in Neovim.
+**Prefix followed by `x` closes the pane immediately.**
+
 ## Tools Notes
 
 - ghostty terminal with Zed Mono Nerd Font
