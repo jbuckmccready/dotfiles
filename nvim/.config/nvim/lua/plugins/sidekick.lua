@@ -86,9 +86,9 @@ return {
         {
             "<leader>ac",
             function()
-                require("sidekick.cli").toggle({ name = "claude", focus = true })
+                require("sidekick.cli").toggle({ name = "codex", focus = true })
             end,
-            desc = "Toggle Claude CLI",
+            desc = "Toggle Codex CLI",
             mode = { "n", "v" },
         },
         {
